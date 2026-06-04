@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  
+  <style>
+    /* ========================================================
+       1. ส่วนของความสวยงาม (CSS)
+       ======================================================== */
+    :root {
+      --bg-color: #FDF8F2;       
+      --card-bg: #FFFFFF;        
+      --primary: #C5A880;        
+      --primary-dark: #A3845B;   
+      --text-color: #4A3E3D;     
+      --line-color: #06C755;     
+      --danger: #E07A5F;         
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Kanit', sans-serif; }
+    body { background-color: var(--bg-color); color: var(--text-color); padding-bottom: 70px; display: flex; justify-content: center; }
+    .app-container { width: 100%; max-width: 480px; padding: 20px; }
+    header { text-align: center; margin-bottom: 25px; padding-top: 10px; }
+    header h1 { font-size: 1.4rem; color: var(--primary-dark); font-weight: 500; letter-spacing: 0.5px; }
+    header p { font-size: 0.85rem; color: #8A7E7C; margin-top: 4px; }
+
+    .card { background: var(--card-bg); padding: 20px; border-radius: 16px; box-shadow: 0 4px 12px rgba(197, 168, 128, 0.1); margin-bottom: 20px; }
+    .card h2 { font-size: 1.1rem; margin-bottom: 15px; color: var(--primary-dark); border-left: 4px solid var(--primary); padding-left: 8px; }
+
+    .form-group { margin-bottom: 15px; }
+    .form-group label { display: block; font-size: 0.9rem; margin-bottom: 6px; }
+    .input-control { width: 100%; padding: 12px; border: 1px solid #E6DCD3; border-radius: 10px; background-color: #FCFBF9; color: var(--text-color); font-size: 0.95rem; outline: none; transition: 0.3s; }
+    .input-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(197, 168, 128, 0.2); }
+    textarea.input-control { resize: none; height: 80px; }
+
+    .checkbox-group { display: flex; flex-direction: column; gap: 10px; margin-top: 5px; }
+    .checkbox-item { display: flex; align-items: center; gap: 10px; font-size: 0.95rem; cursor: pointer; }
+    .checkbox-item input { width: 18px; height: 18px; accent-color: var(--primary-dark); }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 1rem; font-weight: 500; cursor: pointer; transition: 0.3s; text-decoration: none; }
+    .btn-primary { background-color: var(--primary); color: white; }
+    .btn-primary:hover { background-color: var(--primary-dark); }
+    .btn-line { background-color: var(--line-color); color: white; margin-top: 10px; font-size: 0.95rem; }
+    .btn-danger { background-color: var(--danger); color: white; padding: 6px 12px; font-size: 0.85rem; border-radius: 6px; }
+    .btn-edit { background-color: #6C8EBF; color: white; padding: 6px 12px; font-size: 0.85rem; border-radius: 6px; margin-right: 5px; }
+
+    .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: var(--card-bg); display: flex; justify-content: space-around; padding: 10px 0; border-top: 1px solid #E6DCD3; box-shadow: 0 -4px 10px rgba(0,0,0,0.03); z-index: 100; }
+    .nav-item { display: flex; flex-direction: column; align-items: center; text-decoration: none; color: #B5A8A6; font-size: 0.75rem; cursor: pointer; background: none; border: none; flex: 1; }
+    .nav-item i { font-size: 1.25rem; margin-bottom: 2px; }
+    .nav-item.active { color: var(--primary-dark); font-weight: 500; }
+
+    .member-list { margin-top: 15px; display: flex; flex-direction: column; gap: 12px; }
+    .member-item { background: #FAF5EF; padding: 12px; border-radius: 10px; border-left: 4px solid var(--primary-dark); font-size: 0.9rem; }
+    .member-item div { margin-bottom: 3px; }
+    .member-id { font-weight: bold; color: var(--primary-dark); }
+
+    .dash-box { background: var(--bg-color); padding: 15px; border-radius: 12px; text-align: center; margin-bottom: 15px; border: 1px solid #E6DCD3; }
+    .dash-num { font-size: 2rem; font-weight: bold; color: var(--primary-dark); }
+    .stat-bar-container { background: #E6DCD3; height: 8px; border-radius: 4px; overflow: hidden; margin-top: 4px; }
+    .stat-bar { background: var(--primary-dark); height: 100%; }
+    .stat-item { margin-bottom: 10px; font-size: 0.85rem; }
+
+    .pagination { display: flex; justify-content: center; gap: 5px; margin-top: 15px; flex-wrap: wrap; }
+    .page-btn { padding: 5px 10px; border: 1px solid #E6DCD3; background: #FFF; border-radius: 5px; cursor: pointer; font-size: 0.85rem; color: var(--text-color); }
+    .page-btn.active { background: var(--primary-dark); color: white; border-color: var(--primary-dark); }
+
+    .page { display: none; }
+    .page.active { display: block; }
+    .loading { text-align: center; padding: 10px; font-size: 0.9rem; color: #8A7E7C; display: none; }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <header>
+      <h1>MEMBER</h1>
+      <p>BK Milk Tea House</p>
+    </header>
+
+    <div id="page-home" class="page active">
+      
+      <div class="card">
+        <h2>ค้นหาข้อมูลสมาชิก</h2>
+        <div class="form-group" style="display: flex; gap: 8px;">
+          <input type="text" id="search-input" class="input-control" placeholder="พิมพ์ชื่อ ชื่อเล่น หรือรหัสสมาชิก...">
+          <button class="btn btn-primary" style="width: auto; padding: 0 15px;" onclick="handleSearch()"><i class="fas fa-search"></i></button>
+        </div>
+        <div id="search-loading" class="loading"><i class="fas fa-spinner fa-spin"></i> กำลังค้นหา...</div>
+        <div id="search-results" class="member-list"></div>
+      </div>
+
+      <div class="card" style="text-align: center;">
+        <h2>คอมมูนิตี้ของเรา</h2>
+        <p style="font-size: 0.9rem; margin-bottom: 12px; color: #666;">เข้าร่วมกลุ่มหาเพื่อนเล่น</p>
+        <a href="https://line.me/ti/g2/8LKEuMOykjiu2CSocIQeqOZj3wxBMaHw-Brasw?utm_source=invitation&utm_medium=link_copy&utm_campaign=default" target="_blank" class="btn btn-line">
+          <i class="fab fa-line" style="font-size: 1.3rem;"></i> เข้าร่วมกลุ่มคอมมู Line
+        </a>
+      </div>
+
+      <div class="card">
+        <h2><i class="fas fa-lightbulb"></i> แนะนำเกมให้ร้านของเรา</h2>
+        <form id="suggest-form" onsubmit="handleSuggestGame(event)">
+          <div class="form-group">
+            <label>ชื่อเกม</label>
+            <input type="text" id="suggest-name" class="input-control" required placeholder="เช่น Werewolf, Splendor">
+          </div>
+          <div class="form-group">
+            <label>จำนวนคนเล่น</label>
+            <input type="text" id="suggest-players" class="input-control" required placeholder="เช่น 2-4 คน, 5 คนขึ้นไป">
+          </div>
+          <div class="form-group">
+            <label>การเล่นคร่าวๆ</label>
+            <textarea id="suggest-details" class="input-control" required placeholder="อธิบายกติกาหรือความสนุกย่อๆ..."></textarea>
+          </div>
+          <button type="submit" id="suggest-btn" class="btn btn-primary" style="background-color: #A3845B;"><i class="fas fa-paper-plane"></i> ส่งคำแนะนำเกม</button>
+        </form>
+        <div id="suggest-loading" class="loading" style="margin-top:10px;"><i class="fas fa-spinner fa-spin"></i> กำลังส่งข้อมูล...</div>
+      </div>
+
+    </div>
+
+    <div id="page-register" class="page">
+      <div class="card">
+        <h2>สมัครสมาชิกใหม่</h2>
+        <form id="reg-form" onsubmit="handleRegister(event)">
+          <div class="form-group">
+            <label>ชื่อ - นามสกุล</label>
+            <input type="text" id="reg-name" class="input-control" required placeholder="สมชาย รักดี">
+          </div>
+          <div class="form-group">
+            <label>ชื่อเล่น</label>
+            <input type="text" id="reg-nickname" class="input-control" required placeholder="ชาย">
+          </div>
+          <div class="form-group">
+            <label>บอร์ดเกมที่ชอบ (เลือกได้มากกว่า 1)</label>
+            <div class="checkbox-group">
+              <label class="checkbox-item"><input type="checkbox" name="game" value="Party Game"> Party Game</label>
+              <label class="checkbox-item"><input type="checkbox" name="game" value="Bluffing Game"> Bluffing Game</label>
+              <label class="checkbox-item"><input type="checkbox" name="game" value="Strategy Game"> Strategy Game</label>
+              <label class="checkbox-item"><input type="checkbox" name="game" value="Family Game"> Family Game</label>
+            </div>
+          </div>
+          <button type="submit" id="reg-btn" class="btn btn-primary"><i class="fas fa-save"></i> บันทึกข้อมูลสมาชิก</button>
+        </form>
+        <div id="reg-loading" class="loading" style="margin-top:10px;"><i class="fas fa-spinner fa-spin"></i> กำลังบันทึกข้อมูล...</div>
+      </div>
+    </div>
+
+    <div id="page-admin" class="page">
+      <div id="admin-login-card" class="card">
+        <h2>ผู้ดูแลระบบ (Admin)</h2>
+        <div class="form-group">
+          <label>กรุณาใส่รหัสผ่านเพื่อเข้าใช้งาน</label>
+          <input type="password" id="admin-password" class="input-control" placeholder="••••••••">
+        </div>
+        <button class="btn btn-primary" onclick="checkAdminLogin()"><i class="fas fa-sign-in-alt"></i> เข้าสู่ระบบ</button>
+        <p id="login-err" style="color: var(--danger); font-size: 0.85rem; margin-top: 10px; text-align: center; display: none;">รหัสผ่านไม่ถูกต้อง!</p>
+      </div>
+
+      <div id="admin-content" style="display: none;">
+        <div class="card">
+          <h2>Dashboard</h2>
+          <div class="dash-box">
+            <p style="font-size: 0.9rem; color: #666;">จำนวนสมาชิกทั้งหมด</p>
+            <div class="dash-num" id="dash-total">0</div>
+            <p style="font-size: 0.8rem; color: #999;">คน</p>
+          </div>
+          <h3 style="font-size: 0.95rem; margin-bottom: 10px;">% บอร์ดเกมที่ชอบของสมาชิก</h3>
+          <div id="dash-stats"></div>
+        </div>
+
+        <div class="card">
+          <h2><i class="fas fa-comment-dots"></i> เกมที่สมาชิกแนะนำเข้ามา</h2>
+          <div id="suggest-admin-loading" class="loading"><i class="fas fa-spinner fa-spin"></i> กำลังโหลดรายการ...</div>
+          <div id="suggest-admin-results" class="member-list"></div>
+          <div id="suggest-pagination" class="pagination"></div>
+        </div>
+
+        <div class="card">
+          <h2>จัดการรายชื่อสมาชิก</h2>
+          <div class="form-group" style="display: flex; gap: 8px;">
+            <input type="text" id="admin-search-input" class="input-control" placeholder="พิมพ์เพื่อค้นหาคัดกรอง...">
+            <button class="btn btn-primary" style="width: auto; padding: 0 15px;" onclick="searchAdminClick()"><i class="fas fa-search"></i></button>
+          </div>
+          <div id="admin-search-results" class="member-list"></div>
+          <div id="member-pagination" class="pagination"></div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active" onclick="switchPage('home', this)">
+        <i class="fas fa-home"></i><span>หน้าแรก</span>
+      </button>
+      <button class="nav-item" onclick="switchPage('register', this)">
+        <i class="fas fa-user-plus"></i><span>สมัครสมาชิก</span>
+      </button>
+      <button class="nav-item" onclick="switchPage('admin', this)">
+        <i class="fas fa-user-shield"></i><span>Admin</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    var allMembersData = [];
+    var allSuggestsData = [];
+    var memberCurrentPage = 1;
+    var suggestCurrentPage = 1;
+    var rowsPerPage = 10;
+
+    function switchPage(pageId, element) {
+      try {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        
+        var targetPage = document.getElementById('page-' + pageId);
+        if(targetPage) targetPage.classList.add('active');
+        if(element) element.classList.add('active');
+        
+        if(pageId === 'admin') {
+          var adminContent = document.getElementById('admin-content');
+          if(adminContent && adminContent.style.display === 'block') {
+            loadDashboard();
+            loadAdminSuggests();
+            handleAdminSearch();
+          }
+        }
+      } catch(e) {
+        console.error("สลับหน้าผิดพลาด:", e);
+      }
+    }
+
+    function handleSuggestGame(e) {
+      e.preventDefault();
+      document.getElementById('suggest-btn').disabled = true;
+      document.getElementById('suggest-loading').style.display = 'block';
+
+      var suggestData = {
+        gameName: document.getElementById('suggest-name').value,
+        players: document.getElementById('suggest-players').value,
+        details: document.getElementById('suggest-details').value
+      };
+
+      google.script.run.withSuccessHandler(function(res) {
+        document.getElementById('suggest-btn').disabled = false;
+        document.getElementById('suggest-loading').style.display = 'none';
+        if(res && res.success) {
+          alert('ขอบคุณสำหรับคำแนะนำเกมนะครับ! ร้านจะนำไปพิจารณาจัดหามาบริการครับ');
+          document.getElementById('suggest-form').reset();
+        } else {
+          alert('เกิดข้อผิดพลาด: ' + (res ? res.error : 'เชื่อมต่อไม่สำเร็จ'));
+        }
+      }).withFailureHandler(function(err) {
+        document.getElementById('suggest-btn').disabled = false;
+        document.getElementById('suggest-loading').style.display = 'none';
+        alert('ระบบขัดข้อง: ' + err.message);
+      }).submitGameSuggestion(suggestData);
+    }
+
+    function handleSearch() {
+      var kw = document.getElementById('search-input').value.trim();
+      if(kw === "") {
+        document.getElementById('search-results').innerHTML = '<p style="text-align:center; font-size:0.9rem; color:#999;">กรุณาพิมพ์ข้อความเพื่อค้นหา</p>';
+        return;
+      }
+      document.getElementById('search-loading').style.display = 'block';
+      document.getElementById('search-results').innerHTML = '';
+      
+      google.script.run.withSuccessHandler(function(results) {
+        document.getElementById('search-loading').style.display = 'none';
+        var container = document.getElementById('search-results');
+        if(!results || results.length === 0) {
+          container.innerHTML = '<p style="text-align:center; font-size:0.9rem; color:#999;">ไม่พบข้อมูลสมาชิก</p>';
+          return;
+        }
+        results.forEach(m => {
+          container.innerHTML += `
+            <div class="member-item">
+              <div><span class="member-id">[${m.id}]</span> <strong>${m.name}</strong></div>
+              <div style="color: #666; font-size: 0.85rem;">ชื่อเล่น: ${m.nickname}</div>
+              <div style="font-size: 0.8rem; margin-top:4px; color: var(--primary-dark);"><i class="fas fa-dice"></i> ${m.games || '-'}</div>
+            </div>
+          `;
+        });
+      }).withFailureHandler(function(err) {
+        document.getElementById('search-loading').style.display = 'none';
+        alert('ค้นหาล้มเหลว: ' + err.message);
+      }).searchMembers(kw);
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      
+      var nameInput = document.getElementById('reg-name').value.trim();
+      var nicknameInput = document.getElementById('reg-nickname').value.trim();
+      
+      // แปลงชื่อที่กำลังจะสมัครเพื่อเตรียมเช็กซ้ำ (ตัดช่องว่าง + ตัวพิมพ์เล็ก)
+      var checkName = nameInput.replace(/\s+/g, '').toLowerCase();
+
+      if(checkName === "") {
+        alert("กรุณากรอกชื่อ-นามสกุลด้วยค่ะ");
+        return;
+      }
+
+      document.getElementById('reg-btn').disabled = true;
+      document.getElementById('reg-loading').style.display = 'block';
+
+      // --- [ไม้ตายหน้าบ้าน] ดึงข้อมูลปัจจุบันมาสแกนดูก่อนส่ง ---
+      google.script.run.withSuccessHandler(function(allMembers) {
+        
+        // วนลูปเช็กชื่อซ้ำจากข้อมูลเรียลไทม์
+        var isDuplicate = false;
+        if (allMembers && allMembers.length > 0) {
+          for (var i = 0; i < allMembers.length; i++) {
+            var existingName = allMembers[i].name.replace(/\s+/g, '').toLowerCase();
+            if (existingName === checkName) {
+              isDuplicate = true;
+              break;
+            }
+          }
+        }
+
+        // ถ้าหน้าบ้านตรวจเจอว่าซ้ำ สั่งเบรกทันที ไม่ส่งไปหลังบ้าน
+        if (isDuplicate) {
+          document.getElementById('reg-btn').disabled = false;
+          document.getElementById('reg-loading').style.display = 'none';
+          alert('❌ ไม่สามารถสมัครได้: ชื่อ-นามสกุลนี้มีอยู่ในระบบสมาชิกแล้วค่ะ');
+          return; 
+        }
+
+        // --- ถ้าไม่ซ้ำ ส่งข้อมูลไปบันทึกตามปกติ ---
+        var checkboxes = document.querySelectorAll('input[name="game"]:checked');
+        var selectedGames = [];
+        checkboxes.forEach(cb => selectedGames.push(cb.value));
+
+        var formData = {
+          name: nameInput,
+          nickname: nicknameInput,
+          games: selectedGames
+        };
+
+        google.script.run.withSuccessHandler(function(response) {
+          document.getElementById('reg-btn').disabled = false;
+          document.getElementById('reg-loading').style.display = 'none';
+          
+          if (response && response.success) {
+            alert('สมัครสมาชิกสำเร็จ!\nรหัสสมาชิกของคุณคือ: ' + response.memberId);
+            document.getElementById('reg-form').reset();
+          } else { 
+            alert(response ? response.error : 'ลงทะเบียนไม่สำเร็จ'); 
+          }
+        }).withFailureHandler(function(err) {
+          document.getElementById('reg-btn').disabled = false;
+          document.getElementById('reg-loading').style.display = 'none';
+          alert('ระบบหลังบ้านขัดข้อง: ' + err.message);
+        }).registerMember(formData);
+
+      }).withFailureHandler(function(err) {
+        document.getElementById('reg-btn').disabled = false;
+        document.getElementById('reg-loading').style.display = 'none';
+        alert('ไม่สามารถตรวจสอบรายชื่อซ้ำได้: ' + err.message);
+      }).searchMembers(""); // ใส่ค่าว่างเพื่อดึงรายชื่อทั้งหมดมาสแกนตัวตน
+    }
+
+    function checkAdminLogin() {
+      var pass = document.getElementById('admin-password').value;
+      if(pass === 'admin4321') {
+        document.getElementById('admin-login-card').style.display = 'none';
+        document.getElementById('admin-content').style.display = 'block';
+        document.getElementById('login-err').style.display = 'none';
+        loadDashboard();
+        loadAdminSuggests();
+        handleAdminSearch();
+      } else { document.getElementById('login-err').style.display = 'block'; }
+    }
+
+    function loadDashboard() {
+      google.script.run.withSuccessHandler(function(data) {
+        if(!data) return;
+        document.getElementById('dash-total').innerText = data.totalMembers;
+        var statsDiv = document.getElementById('dash-stats');
+        statsDiv.innerHTML = '';
+        if(!data.gameStats || data.gameStats.length === 0) {
+          statsDiv.innerHTML = '<p style="color:#999; font-size:0.85rem;">ยังไม่มีข้อมูลความชอบ</p>';
+          return;
+        }
+        data.gameStats.forEach(item => {
+          statsDiv.innerHTML += `
+            <div class="stat-item">
+              <div style="display:flex; justify-content:space-between;"><span>${item.game}</span><strong>${item.percentage}% (${item.count} คน)</strong></div>
+              <div class="stat-bar-container"><div class="stat-bar" style="width: ${item.percentage}%"></div></div>
+            </div>
+          `;
+        });
+      }).getDashboardData();
+    }
+
+    function loadAdminSuggests() {
+      document.getElementById('suggest-admin-loading').style.display = 'block';
+      google.script.run.withSuccessHandler(function(results) {
+        document.getElementById('suggest-admin-loading').style.display = 'none';
+        allSuggestsData = results || [];
+        suggestCurrentPage = 1;
+        renderSuggestTable();
+      }).getSuggestedGames();
+    }
+
+    function renderSuggestTable() {
+      var container = document.getElementById('suggest-admin-results');
+      container.innerHTML = '';
+      if(!allSuggestsData || allSuggestsData.length === 0) {
+        container.innerHTML = '<p style="text-align:center; font-size:0.85rem; color:#999;">ยังไม่มีคนแนะนำเกมเข้ามา</p>';
+        document.getElementById('suggest-pagination').innerHTML = '';
+        return;
+      }
+
+      var start = (suggestCurrentPage - 1) * rowsPerPage;
+      var end = start + rowsPerPage;
+      var pageItems = allSuggestsData.slice(start, end);
+
+      pageItems.forEach(item => {
+        container.innerHTML += `
+          <div class="member-item" style="border-left-color: #6C8EBF;">
+            <div><strong>🎮 ชื่อเกม: ${item.gameName}</strong></div>
+            <div style="font-size:0.85rem; color:#666;">👥 จำนวนคนเล่น: ${item.players}</div>
+            <div style="font-size:0.85rem; background:#FFF; padding:6px; border-radius:6px; margin-top:4px;">📝 วิธีเล่น: ${item.details}</div>
+            <div style="font-size:0.7rem; text-align:right; color:#AAA; margin-top:4px;">วันที่เสนอ: ${item.time}</div>
+          </div>
+        `;
+      });
+      renderPagination('suggest-pagination', allSuggestsData.length, suggestCurrentPage, function(newPage) {
+        suggestCurrentPage = newPage;
+        renderSuggestTable();
+      });
+    }
+
+    function searchAdminClick() {
+      memberCurrentPage = 1;
+      handleAdminSearch();
+    }
+
+    function handleAdminSearch() {
+      var kw = document.getElementById('admin-search-input').value;
+      var container = document.getElementById('admin-search-results');
+      container.innerHTML = '<div class="loading" style="display:block;"><i class="fas fa-spinner fa-spin"></i> กำลังโหลด...</div>';
+      
+      google.script.run.withSuccessHandler(function(results) {
+        allMembersData = results || [];
+        renderMemberTable();
+      }).searchMembers(kw);
+    }
+
+    function renderMemberTable() {
+      var container = document.getElementById('admin-search-results');
+      container.innerHTML = '';
+      if(!allMembersData || allMembersData.length === 0) {
+        container.innerHTML = '<p style="text-align:center; font-size:0.85rem; color:#999;">ไม่พบรายชื่อสมาชิก</p>';
+        document.getElementById('member-pagination').innerHTML = '';
+        return;
+      }
+
+      var start = (memberCurrentPage - 1) * rowsPerPage;
+      var end = start + rowsPerPage;
+      var pageItems = allMembersData.slice(start, end);
+
+      pageItems.forEach(m => {
+        container.innerHTML += `
+          <div class="member-item">
+            <div><span class="member-id">[${m.id}]</span> <strong id="n-${m.id}">${m.name}</strong></div>
+            <div>ชื่อเล่น: <span id="nn-${m.id}">${m.nickname}</span></div>
+            <div style="font-size:0.8rem; color:#777;">ชอบ: <span id="g-${m.id}">${m.games || '-'}</span></div>
+            <div style="margin-top: 8px; text-align: right;">
+              <button class="btn-edit" onclick="editMember('${m.id}')"><i class="fas fa-edit"></i> แก้ไข</button>
+              <button class="btn-danger" onclick="deleteMember('${m.id}')"><i class="fas fa-trash"></i> ลบ</button>
+            </div>
+          </div>
+        `;
+      });
+
+      renderPagination('member-pagination', allMembersData.length, memberCurrentPage, function(newPage) {
+        memberCurrentPage = newPage;
+        renderMemberTable();
+      });
+    }
+
+    function renderPagination(elementId, totalItems, currentPage, onPageClick) {
+      var totalPages = Math.ceil(totalItems / rowsPerPage);
+      var container = document.getElementById(elementId);
+      container.innerHTML = '';
+      if(totalPages <= 1) return;
+
+      for(var i = 1; i <= totalPages; i++) {
+        var btn = document.createElement('button');
+        btn.innerText = i;
+        btn.className = 'page-btn' + (i === currentPage ? ' active' : '');
+        (function(page) {
+          btn.onclick = function() { onPageClick(page); };
+        })(i);
+        container.appendChild(btn);
+      }
+    }
+
+    function editMember(memberId) {
+      var currentName = document.getElementById('n-' + memberId).innerText;
+      var currentNickname = document.getElementById('nn-' + memberId).innerText;
+      var currentGames = document.getElementById('g-' + memberId).innerText;
+
+      var newName = prompt("แก้ไข ชื่อ-นามสกุล:", currentName); if (newName === null) return;
+      var newNickname = prompt("แก้ไข ชื่อเล่น:", currentNickname); if (newNickname === null) return;
+      var newGames = prompt("แก้ไข บอร์ดเกมที่ชอบ (แยกด้วย , ):", currentGames); if (newGames === null) return;
+
+      google.script.run.withSuccessHandler(function(res) {
+        if(res) {
+          alert('อัปเดตข้อมูลสำเร็จ');
+          loadDashboard();
+          handleAdminSearch();
+        } else { alert('ไม่พบข้อมูลสมาชิกรายนี้ในระบบ'); }
+      }).updateMember(memberId, newName, newNickname, newGames);
+    }
+
+    function deleteMember(memberId) {
+      if(confirm('คุณแน่ใจหรือไม่ว่าต้องการลบสมาชิกคนนี้ออกจากระบบ?')) {
+        google.script.run.withSuccessHandler(function(res) {
+          if(res) {
+            alert('ลบข้อมูลเรียบร้อยแล้ว');
+            loadDashboard();
+            handleAdminSearch();
+          } else { alert('ไม่พบข้อมูลสมาชิกรายนี้ในระบบ'); }
+        }).deleteMember(memberId);
+      }
+    }
+  </script>
+</body>
+</html>
